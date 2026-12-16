@@ -2206,7 +2206,9 @@ window.SNAKEIQ_REVIEW = {
 };
 </script>
 <script>window.SNAKEIQ_SHOW={"id":"oneform-2","jump":"opd","set":{"oneForm":true}}</script><script>/* build stamp, set by stamp.sh on every publish */
-const BUILD='15 Dec 12:47';
+const BUILD='15 Dec 18:54';
+/* 15 Dec (Ryan): on the public GitHub copy, nothing that only works on claude.ai: no comment hints, and no 'open on this screen' setting meant for Ryan's review */
+const ONCLAUDE=!/github\.io$/i.test(location.hostname||'');
 /* ===== Snake ID module (T09), ported from Lachesis-Foundation/snakeiquxdemo/snake-id =====
    Mounted into #screen by V.sidDeck. Covers ID-C6 deck, ID-C6d details, ID-C6m compare,
    ID-C6n none of these, ID-C7 result and ID-C6r find a rescuer. */
@@ -4999,7 +5001,7 @@ function openReview(){
    <p class="noteslist" style="margin-top:14px"><b>This screen</b></p>
    <div class="meta"><b>${esc(v.id)}</b> · ${esc(v.name||'')}</div>
    ${hint?`<div class="hint">${esc(hint)}</div>`:''}
-   <p class="noteslist" style="margin-top:8px">To comment, use the comments on this page, not this menu.</p>
+   ${ONCLAUDE?'<p class="noteslist" style="margin-top:8px">To comment, use the comments on this page, not this menu.</p>':''}
    <label class="sw"><input type="checkbox" id="r-ids" ${S.showIds?'checked':''} style="width:22px;height:22px"> Show screen IDs</label>
    <div class="rowb"><button class="alt" data-r="reload">Load the latest version</button></div>
    </div>`;
@@ -5153,7 +5155,8 @@ render();
 /* 10 Dec 2026 (Ryan): open straight at a screen: #jump=<preset> on the URL, or a review copy made with a preset */
 {const bj=((location.hash||'').match(/jump=([\w-]+)/)||[])[1]||window.SNAKEIQ_JUMP;if(bj){const b=document.createElement('button');b.dataset.r='jump';b.dataset.j=bj;$('#review-layer').appendChild(b);b.click();}}
 /* 15 Dec (Ryan): when Claude presents a design, the published prototype opens on that screen: SNAKEIQ_SHOW = {id, jump, clicks}. It runs once per id, so a later refresh keeps where you are. */
-{const sh=window.SNAKEIQ_SHOW;let seen=null;try{seen=localStorage.getItem('siq-shown');}catch(_){}
+if(!ONCLAUDE){const h=document.getElementById('desk-help');if(h)h.querySelectorAll('p').forEach(p=>{p.innerHTML=p.innerHTML.replace(' To comment, use the comments on this page.','');});}
+{const sh=ONCLAUDE?window.SNAKEIQ_SHOW:null;let seen=null;try{seen=localStorage.getItem('siq-shown');}catch(_){}
  if(sh&&sh.id&&seen!==sh.id){try{localStorage.setItem('siq-shown',sh.id);}catch(_){}const b=document.createElement('button');b.dataset.r='jump';b.dataset.j=sh.jump;$('#review-layer').appendChild(b);b.click();if(sh.set){Object.assign(S,sh.set);save();render();}
   (sh.clicks||[]).reduce((pr,sel)=>pr.then(()=>new Promise(r=>setTimeout(()=>{const el=document.querySelector(sel);if(el)el.click();r();},350))),Promise.resolve());}}
 })();
